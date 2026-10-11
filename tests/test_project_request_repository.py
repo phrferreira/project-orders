@@ -6,7 +6,7 @@ from project_orders.modules.project_requests.domain.entities.project_request imp
     ProjectRequest,
 )
 from project_orders.modules.project_requests.domain.enums.project_type import ProjectType
-from project_orders.modules.project_requests.infrastructure.repositories.sqlalchemy_project_request_repository import (
+from project_orders.modules.project_requests.infrastructure.repositories.sqlalchemy_project_request_repository import (  # noqa: E501
     SQLAlchemyProjectRequestRepository,
 )
 
