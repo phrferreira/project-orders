@@ -2,9 +2,11 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from project_orders.core.config import get_settings
+from project_orders.core.config import Settings, get_settings
 from project_orders.core.database import Base, get_db_session
 from project_orders.main import create_app
+from project_orders.modules.project_requests.presentation.dependencies import get_email_service
+from tests.fakes import FakeEmailService
 
 
 @pytest.fixture
@@ -44,13 +46,26 @@ async def db_session():
 
 
 @pytest.fixture
-async def client(db_session):
+def email_service() -> FakeEmailService:
+    """Fake de e-mail: garante que nenhum teste envie e-mail de verdade."""
+    return FakeEmailService()
+
+
+@pytest.fixture
+async def client(db_session, email_service):
     app = create_app()
 
     async def override_get_db_session():
         yield db_session
 
     app.dependency_overrides[get_db_session] = override_get_db_session
+    app.dependency_overrides[get_email_service] = lambda: email_service
+    # Destinatário fixo nos testes, independente do .env de quem roda.
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None,
+        environment="test",
+        email_to="dev@example.com",
+    )
 
     transport = ASGITransport(app=app)
 

@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     email_api_key: str | None = None
     email_from: str | None = None
     email_to: str | None = None
+    email_timeout_seconds: float = 10.0
 
     # Preenchido a partir da Fase 4 (segurança)
     cors_origins: list[str] = []
