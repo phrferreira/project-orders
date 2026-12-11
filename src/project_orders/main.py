@@ -110,7 +110,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 def register_routes(app: FastAPI) -> None:
     settings = get_settings()
 
-    @app.get("/health", tags=["health"])
+    @app.get("/health", methods=["GET", "HEAD"], tags=["health"])
     async def health_check() -> dict[str, str]:
         return {
             "status": "ok",
